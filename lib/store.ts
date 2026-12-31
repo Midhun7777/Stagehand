@@ -4,6 +4,9 @@ import crypto from "crypto";
 import { DEMO_CUES, DEMO_DETAILS, DEMO_SLUG } from "./demo";
 import { STATUSES, type Cue, type CueInput, type Db, type Show, type Status } from "./types";
 
+export const MAX_SHOWS = 500;
+export const MAX_CUES_PER_SHOW = 200;
+
 export class StoreError extends Error {
   status: number;
 
@@ -165,7 +168,9 @@ export function getShow(slug: string): Show {
 export function createShow(input: { title: string; venue: string; eventDate: string; slug?: string }): Promise<Show> {
   return locked(() => {
     const db = read();
-    if (db.shows.length >= 100) throw new StoreError("This server is holding 100 shows. Remove one before adding another.");
+    if (db.shows.length >= MAX_SHOWS) {
+      throw new StoreError(`This server is holding ${MAX_SHOWS} shows. Remove one before adding another.`);
+    }
     const title = cleanText(input.title, "Title", 80, true);
     const venue = cleanText(input.venue, "Venue", 120, true);
     const eventDate = cleanDate(input.eventDate);
@@ -196,8 +201,8 @@ export function resetDemoShow(): Promise<Show> {
     const db = read();
     const now = new Date().toISOString();
     const index = db.shows.findIndex((show) => show.slug === DEMO_SLUG);
-    if (index < 0 && db.shows.length >= 100) {
-      throw new StoreError("This server is holding 100 shows. Remove one before adding another.");
+    if (index < 0 && db.shows.length >= MAX_SHOWS) {
+      throw new StoreError(`This server is holding ${MAX_SHOWS} shows. Remove one before adding another.`);
     }
     const seed: Show = {
       ...DEMO_DETAILS,
@@ -221,6 +226,19 @@ export function updateShow(
     if (patch.title != null) show.title = cleanText(patch.title, "Title", 80, true);
     if (patch.venue != null) show.venue = cleanText(patch.venue, "Venue", 120, true);
     if (patch.eventDate != null) show.eventDate = cleanDate(patch.eventDate);
+    write(db);
+    return sortShow(show);
+  });
+}
+
+export function deleteShow(slug: string): Promise<Show> {
+  return locked(() => {
+    const db = read();
+    const show = requireShow(db, slug);
+    if (show.slug === DEMO_SLUG) {
+      throw new StoreError("The built-in demo show cannot be deleted. Reset the demo instead.");
+    }
+    db.shows = db.shows.filter((item) => item.slug !== show.slug);
     write(db);
     return sortShow(show);
   });
@@ -251,8 +269,8 @@ export function addCues(slug: string, inputs: CueInput[]): Promise<Cue[]> {
     if (inputs.length > 30) throw new StoreError("Add at most 30 cues at a time.");
     const db = read();
     const show = requireShow(db, slug);
-    if (show.cues.length + inputs.length > 200) {
-      throw new StoreError("A show can hold 200 cues.");
+    if (show.cues.length + inputs.length > MAX_CUES_PER_SHOW) {
+      throw new StoreError(`A show can hold ${MAX_CUES_PER_SHOW} cues.`);
     }
     const created = inputs.map((input) => buildCue(input));
     show.cues.push(...created);

@@ -51,7 +51,7 @@ export default async function HomePage() {
           </div>
         </div>
         <aside className="mini-sheet">
-          <p className="eyebrow">On the board now</p>
+          <p className="eyebrow">Sample demo sheet</p>
           {demo ? (
             <>
               <h2 style={{ marginTop: 6 }}>{demo.title}</h2>
@@ -72,10 +72,11 @@ export default async function HomePage() {
               <p>
                 <Link href={demoHref}>Open this sheet</Link>
               </p>
+              <p className="fine">Sample data for the review. Not a real booking.</p>
             </>
           ) : (
             <>
-              <h2 style={{ marginTop: 6 }}>No demo show yet</h2>
+              <h2 style={{ marginTop: 6 }}>Demo show not set up yet</h2>
               <p className="fine">
                 Open a show below, then add cues with Claude. The demo show is at <code>{demoHref}</code> once it is
                 created.
@@ -153,7 +154,7 @@ export default async function HomePage() {
               <td>₹999 for one event, or ₹2,999 a month for a planner who runs several.</td>
             </tr>
             <tr>
-              <th>First 100</th>
+              <th>First 100 customers</th>
               <td>
                 College festivals through union contacts in Kerala, then wedding planners in
                 Thiruvananthapuram and Kochi. First event free, the second is paid. One WhatsApp demo
@@ -161,11 +162,11 @@ export default async function HomePage() {
               </td>
             </tr>
             <tr>
-              <th>After 1 year</th>
+              <th>Goal: year 1</th>
               <td>About 200 paid events from part-time selling. The same server still covers it.</td>
             </tr>
             <tr>
-              <th>After 3 years</th>
+              <th>Goal: year 3</th>
               <td>
                 Planner subscriptions across Kerala and Tamil Nadu, plus a vendor view where the
                 caterer marks their own cue done. Target: 80 planners on the monthly plan.

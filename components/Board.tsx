@@ -247,6 +247,25 @@ export function Board({ initial, mcpUrl }: { initial: Show; mcpUrl: string }) {
     }
   }
 
+  async function removeShow() {
+    if (!window.confirm(`Delete "${show.title}" and all its cues? This cannot be undone.`)) return;
+    setError("");
+    busy.current = true;
+    try {
+      const response = await fetch(`/api/shows/${show.slug}`, { method: "DELETE" });
+      const body = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setError(body.error || "Could not delete the show.");
+        return;
+      }
+      window.location.href = "/";
+    } catch {
+      setError("Could not reach the server. Try again.");
+    } finally {
+      busy.current = false;
+    }
+  }
+
   const crewLink = typeof window === "undefined" ? `/s/${show.slug}` : `${window.location.origin}/s/${show.slug}`;
 
   return (
@@ -275,7 +294,16 @@ export function Board({ initial, mcpUrl }: { initial: Show; mcpUrl: string }) {
           >
             Reset demo
           </button>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            className="ghost-button danger-text"
+            onClick={() => void removeShow()}
+            title="Delete this show and all its cues"
+          >
+            Delete show
+          </button>
+        )}
         <span className="fine">This page checks for new cues every 2 seconds.</span>
       </div>
 
@@ -298,7 +326,7 @@ export function Board({ initial, mcpUrl }: { initial: Show; mcpUrl: string }) {
               <h1>{show.title}</h1>
             )}
           </div>
-          <div className="live-flag">Live</div>
+          <div className="live-flag">{isDemo ? "Demo sheet" : "Live"}</div>
         </div>
 
         {editingHeader ? (
@@ -320,6 +348,12 @@ export function Board({ initial, mcpUrl }: { initial: Show; mcpUrl: string }) {
             <dd>{formatShowDate(show.eventDate)}</dd>
             <dt>Crew link</dt>
             <dd>{`/s/${show.slug}`}</dd>
+            {isDemo ? (
+              <>
+                <dt>Note</dt>
+                <dd>Sample sheet for the review. Not a real booking.</dd>
+              </>
+            ) : null}
           </dl>
         )}
 

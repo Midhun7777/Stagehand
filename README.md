@@ -19,7 +19,11 @@ The demo show is http://localhost:3000/s/lotus-wedding
 
 The MCP endpoint is http://localhost:3000/mcp
 
-The demo sheet has a **Reset demo** button. It puts back the two starting cues and clears anything added during a rehearsal or recording.
+The demo sheet is a sample and is labelled that way on the page. It has a **Reset demo** button that puts back the two starting cues and clears anything added during a rehearsal or recording. It cannot be deleted.
+
+Any other show can be removed with **Delete show** on its page, by `DELETE /api/shows/<slug>`, or with the `delete_show` MCP tool. Use this to clear test shows such as `party` before a review or recording.
+
+Limits: 500 shows in total, 200 cues per show.
 
 After a production build, `npm run smoke` starts the built app on a spare port with a temporary data file and checks the MCP server, the JSON API and the pages end to end.
 

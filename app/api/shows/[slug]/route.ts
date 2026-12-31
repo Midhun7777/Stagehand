@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getShow, updateShow } from "@/lib/store";
+import { deleteShow, getShow, updateShow } from "@/lib/store";
 import { jsonError } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -22,6 +22,16 @@ export async function PATCH(req: Request, ctx: Ctx) {
     const body = (await req.json()) as { title?: string; venue?: string; eventDate?: string };
     const show = await updateShow(slug, body);
     return NextResponse.json(show);
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+export async function DELETE(_req: Request, ctx: Ctx) {
+  try {
+    const { slug } = await ctx.params;
+    const show = await deleteShow(slug);
+    return NextResponse.json({ deleted: show.slug });
   } catch (error) {
     return jsonError(error);
   }

@@ -135,6 +135,8 @@ try {
     assert.ok(html.includes("/s/lotus-wedding"), "demo link missing");
     assert.ok(html.includes("Add these cues to the Stagehand show lotus-wedding"), "prompt missing");
     assert.ok(/https?:\/\/[^"<]+\/mcp/.test(html), "MCP URL missing");
+    assert.ok(html.includes("Sample demo sheet"), "demo should be labelled as a sample");
+    assert.ok(html.includes("Not a real booking"), "demo sample note missing");
   });
 
   await check("demo show page renders the two starting cues and Reset demo", async () => {
@@ -144,6 +146,9 @@ try {
     assert.ok(html.includes("Meera &amp; Arun"), "show title missing");
     assert.ok(html.includes("Baraat arrives"), "cue missing");
     assert.ok(html.includes("Reset demo"), "reset button missing");
+    assert.ok(html.includes("Demo sheet"), "demo badge missing");
+    assert.ok(html.includes("Not a real booking"), "demo sample note missing");
+    assert.ok(!html.includes("Delete show"), "demo show must not offer delete");
   });
 
   await check("unknown show returns 404", async () => {
@@ -186,7 +191,7 @@ try {
     assert.equal(text, "");
   });
 
-  await check("tools/list returns all eight tools", async () => {
+  await check("tools/list returns all nine tools", async () => {
     const { json } = await rpc({ jsonrpc: "2.0", id: 3, method: "tools/list" });
     const names = json.result.tools.map((tool) => tool.name).sort();
     assert.deepEqual(names, [
@@ -194,6 +199,7 @@ try {
       "add_cues",
       "create_show",
       "delete_cue",
+      "delete_show",
       "list_cues",
       "list_shows",
       "update_cue",
@@ -209,6 +215,7 @@ try {
     const { text, isError } = await callTool("list_shows", {});
     assert.equal(isError, false);
     assert.match(text, /lotus-wedding: Meera & Arun/);
+    assert.match(text, /\[built-in demo\]/);
     assert.match(text, /\/s\/lotus-wedding/);
     assert.match(text, /\(2 cues\)/);
   });
@@ -452,6 +459,50 @@ try {
     const res = await fetch(`${base}/api/shows/tech-fest-2027`);
     assert.equal(res.status, 200);
     assert.equal((await res.json()).title, "Tech Fest 2027 — Main Day");
+  });
+
+  await check("delete_show refuses the built-in demo and removes a test show", async () => {
+    const refused = await callTool("delete_show", { show: "lotus-wedding" });
+    assert.equal(refused.isError, true);
+    assert.match(refused.text, /built-in demo show cannot be deleted/);
+
+    const removedDuplicate = await callTool("delete_show", { show: "tech-fest-2027-2" });
+    assert.equal(removedDuplicate.isError, false, removedDuplicate.text);
+    assert.match(removedDuplicate.text, /Deleted tech-fest-2027-2/);
+    assert.equal((await fetch(`${base}/api/shows/tech-fest-2027-2`)).status, 404);
+
+    const removed = await callTool("delete_show", { show: "tech-fest-2027" });
+    assert.equal(removed.isError, false, removed.text);
+    assert.match(removed.text, /Deleted tech-fest-2027/);
+    assert.equal((await fetch(`${base}/api/shows/tech-fest-2027`)).status, 404);
+
+    const listed = await callTool("list_shows", {});
+    assert.ok(!listed.text.includes("tech-fest-2027"), listed.text);
+    assert.ok(listed.text.includes("lotus-wedding"), listed.text);
+  });
+
+  await check("REST DELETE removes a show and protects the demo", async () => {
+    const madeShow = await fetch(`${base}/api/shows`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "Party", venue: "Thiruvananthapuram", eventDate: "2026-12-31" }),
+    });
+    assert.equal(madeShow.status, 201);
+    const party = await madeShow.json();
+    assert.equal(party.slug, "party");
+    assert.equal((await fetch(`${base}/api/shows/party`)).status, 200);
+
+    const refuse = await fetch(`${base}/api/shows/lotus-wedding`, { method: "DELETE" });
+    assert.equal(refuse.status, 400);
+    assert.match((await refuse.json()).error, /built-in demo show cannot be deleted/);
+
+    const deleted = await fetch(`${base}/api/shows/party`, { method: "DELETE" });
+    assert.equal(deleted.status, 200);
+    assert.deepEqual(await deleted.json(), { deleted: "party" });
+    assert.equal((await fetch(`${base}/api/shows/party`)).status, 404);
+
+    const missing = await fetch(`${base}/api/shows/party`, { method: "DELETE" });
+    assert.equal(missing.status, 404);
   });
 
   await check("homepage sidebar shows only the two reset cues", async () => {

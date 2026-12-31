@@ -125,6 +125,8 @@ h1 em { font-style: italic; }
 
 .solid-button:disabled { opacity: 0.55; cursor: wait; }
 
+.ghost-button.danger-text { border-color: var(--red); color: var(--red); }
+
 .mini-sheet {
   background: var(--sheet);
   border: 1px solid var(--ink);

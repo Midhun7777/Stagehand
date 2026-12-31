@@ -1,4 +1,15 @@
-import { StoreError, addCues, createShow, deleteCue, getShow, listShows, updateCue, updateShow } from "./store";
+import { DEMO_SLUG } from "./demo";
+import {
+  StoreError,
+  addCues,
+  createShow,
+  deleteCue,
+  deleteShow,
+  getShow,
+  listShows,
+  updateCue,
+  updateShow,
+} from "./store";
 import type { Cue, CueInput, Status } from "./types";
 
 type RpcId = string | number | null;
@@ -61,6 +72,19 @@ const TOOLS: ToolDef[] = [
         title: { type: "string" },
         venue: { type: "string" },
         event_date: { type: "string", description: "YYYY-MM-DD." },
+      },
+      required: ["show"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "delete_show",
+    description:
+      "Delete a whole show and all of its cues. Use only when the person clearly asks to remove a show. The built-in demo show cannot be deleted.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        show: { type: "string", description: "Show slug, for example party." },
       },
       required: ["show"],
       additionalProperties: false,
@@ -146,6 +170,7 @@ const TOOLS: ToolDef[] = [
 const INSTRUCTIONS = `Stagehand is a live call sheet for events. You write and update cues by calling tools. You do not invent a separate document: the crew link is the product.
 
 The review show slug is lotus-wedding. Call list_shows if you are unsure which show the person means.
+Use delete_show only when the person asks to remove a whole show. Never delete the built-in demo show.
 When the person gives several cues, call add_cues once.
 After any write, tell the person the crew link that the tool returned.
 Times are local to the event. Do not convert time zones.`;
@@ -192,10 +217,10 @@ async function callTool(name: string, rawArgs: unknown, baseUrl: string) {
       case "list_shows": {
         const shows = listShows();
         if (shows.length === 0) return textResult("No shows yet. Create one with create_show.");
-        const lines = shows.map(
-          (show) =>
-            `${show.slug}: ${show.title} at ${show.venue} on ${show.eventDate} (${show.cues.length} cues) ${crewLine(baseUrl, show.slug)}`
-        );
+        const lines = shows.map((show) => {
+          const tag = show.slug === DEMO_SLUG ? " [built-in demo]" : "";
+          return `${show.slug}: ${show.title} at ${show.venue} on ${show.eventDate}${tag} (${show.cues.length} cues) ${crewLine(baseUrl, show.slug)}`;
+        });
         return textResult(lines.join("\n"));
       }
       case "create_show": {
@@ -218,6 +243,10 @@ async function callTool(name: string, rawArgs: unknown, baseUrl: string) {
         return textResult(
           `Updated ${show.slug}: ${show.title}, ${show.venue}, ${show.eventDate}. Crew link: ${crewLine(baseUrl, show.slug)}`
         );
+      }
+      case "delete_show": {
+        const show = await deleteShow(String(args.show ?? ""));
+        return textResult(`Deleted ${show.slug}: ${show.title} (${show.cues.length} cues).`);
       }
       case "list_cues": {
         const show = getShow(String(args.show ?? ""));
