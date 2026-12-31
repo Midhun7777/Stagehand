@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: stagehand
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    # Free instances keep nothing on disk after a restart. To keep every edit
+    # forever, use a paid instance, add a disk, and set STAGEHAND_DATA_DIR:
+    # disk:
+    #   name: stagehand-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # envVars also needs:
+    #   - key: STAGEHAND_DATA_DIR
+    #     value: /var/data

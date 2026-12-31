@@ -1,0 +1,33 @@
+{
+  "shows": [
+    {
+      "slug": "lotus-wedding",
+      "title": "Meera & Arun",
+      "venue": "Lotus Convention Centre, Thiruvananthapuram",
+      "eventDate": "2027-01-10",
+      "createdAt": "2026-12-31T12:00:00.000Z",
+      "cues": [
+        {
+          "id": "cue_baraat",
+          "time": "16:00",
+          "title": "Baraat arrives",
+          "owner": "Family",
+          "notes": "Band stays outside until the planner waves them in.",
+          "durationMin": 20,
+          "status": "upcoming",
+          "updatedAt": "2026-12-31T12:00:00.000Z"
+        },
+        {
+          "id": "cue_ceremony",
+          "time": "17:00",
+          "title": "Ceremony",
+          "owner": "Officiant",
+          "notes": "",
+          "durationMin": 40,
+          "status": "upcoming",
+          "updatedAt": "2026-12-31T12:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}
