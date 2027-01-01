@@ -31,7 +31,7 @@ Claude can write a nice schedule. But Claude cannot give twelve vendors a link. 
 
 Stagehand does exactly that. Claude adds cues through MCP, using the customer's own Claude plan. My app saves them, shows them, and lets a person edit them. There is no AI key inside the app. So I pay nothing to an AI company when a planner builds a sheet.
 
-A wedding planner can easily pay ₹999 for one link that stays correct. A planner who runs many shows pays ₹2,999 a month.
+A wedding planner can easily pay ₹499 for one link that stays correct. A planner who runs many shows pays ₹1,499 a month.
 
 ## 4. Demo — 2:15 to 4:15
 
@@ -63,7 +63,7 @@ That's the product. Claude writes. A person corrects. The crew link is still thi
 
 My cost per customer is only hosting. One small server costs about seven dollars a month, and it can hold hundreds of shows. I pay nothing to an AI company.
 
-I charge ₹999 per event, or ₹2,999 per month for a planner. The first event is free.
+I charge ₹499 per event, or ₹1,499 per month for a planner. The first event is free.
 
 My first hundred customers come from people I already know. College unions, because I was a union representative. And wedding planners in Thiruvananthapuram and Kochi. I will show them a demo on WhatsApp, one by one.
 

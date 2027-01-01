@@ -151,7 +151,7 @@ export default async function HomePage() {
             </tr>
             <tr>
               <th>Price</th>
-              <td>₹999 for one event, or ₹2,999 a month for a planner who runs several.</td>
+              <td>₹499 for one event, or ₹1,499 a month for a planner who runs several.</td>
             </tr>
             <tr>
               <th>First 100 customers</th>
